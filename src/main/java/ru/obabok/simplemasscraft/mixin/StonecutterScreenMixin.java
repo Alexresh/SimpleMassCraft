@@ -19,8 +19,8 @@ public class StonecutterScreenMixin {
         AbstractContainerMenu handler = Minecraft.getInstance().player.containerMenu;
         if (handler instanceof StonecutterMenu stonecutter) {
             int recipeIndex = stonecutter.getSelectedRecipeIndex();
-            if (recipeIndex >= 0) {
-                RecipeAutoClick.startAutoClickForStonecutter(handler.containerId, handler.getSlot(0).getItem());
+            if (recipeIndex >= 0 && Minecraft.getInstance().hasAltDown()) {
+                RecipeAutoClick.startAutoClickForStonecutter(stonecutter);
             }
         }
 

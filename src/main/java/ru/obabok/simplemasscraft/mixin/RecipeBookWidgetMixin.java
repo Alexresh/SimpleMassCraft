@@ -38,7 +38,7 @@ public class RecipeBookWidgetMixin {
                 && minecraft.hasAltDown()) {
             lastRecipe = recipe;
             ghostSlots.clear();
-            RecipeAutoClick.startAutoClick(recipe, minecraft.player.containerMenu.containerId);
+            RecipeAutoClick.startAutoClick(recipe, minecraft.player.containerMenu);
             cir.setReturnValue(true);
             cir.cancel();
         }

@@ -1,4 +1,6 @@
 {
   "text.autoconfig.simplemasscraft.title": "Simple mass craft",
-  "text.autoconfig.simplemasscraft.option.massCraftDelay": "Задержка масскрафта"
+  "text.autoconfig.simplemasscraft.option.massCraftDelay": "Задержка масскрафта",
+  "text.autoconfig.simplemasscraft.option.craftToggle": "Продолжать крафт после отпускания Alt",
+  "text.autoconfig.simplemasscraft.option.stopOnCloseMenu": "Останавливать крафт при закрытии меню"
 }

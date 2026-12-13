@@ -24,15 +24,21 @@ A lightweight Fabric mod that enables mass crafting directly from Minecraft's re
 
 ## ⚙️ Configuration
 
-Adjust crafting delay via either method:
+Adjust crafting settings via either method:
 
 ### Via ModMenu (in-game)
 1. Open Minecraft Settings → **Mods** → **SimpleMassCraft** → **Config**
-2. Set `Mass craft delay` (0 = superfast, 1 = 1 tick delay between crafts)
+2. Adjust the crafting options.
+   - `Mass craft delay` sets the delay in ticks between crafts (0 = fastest).
+   - `Keep crafting after releasing Alt` is on by default. Start with Alt+click, then press Alt again to stop.
+   - `Stop crafting when the menu closes` is on by default and stops mass crafting when you close the menu.
 
 ### Via config file
 Edit `.minecraft/config/simplemasscraft.json5`:
 ```json
 {
-    "massCraftDelay": 0
+    "massCraftDelay": 0,
+    "craftToggle": true,
+    "stopOnCloseMenu": true
 }
+```
