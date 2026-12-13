@@ -1,7 +1,7 @@
 package ru.obabok.simplemasscraft.client;
 
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.gui.screens.Screen;
+import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
 import net.minecraft.world.inventory.AbstractContainerMenu;
 import net.minecraft.world.inventory.ContainerInput;
 import net.minecraft.world.inventory.ResultSlot;
@@ -10,9 +10,9 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.crafting.display.RecipeDisplayId;
 
 public class RecipeAutoClick {
-    private static boolean autoClickActive = false;
+    private static boolean altReleasedAfterStart;
+    private static AbstractContainerMenu craftingMenu;
     private static RecipeDisplayId autoClickRecipeId = null;
-    private static int currentHandlerSyncId = -1;
     private static int timer;
     private static int currentTime = 0;
     private static ItemStack expectedInput = ItemStack.EMPTY;
@@ -20,24 +20,39 @@ public class RecipeAutoClick {
 
 
     public static void tick(Minecraft client){
-        if (autoClickActive && client.player != null && client.gameMode != null) {
-            if (!client.hasAltDown()) {
-                autoClickActive = false;
+        if (craftingMenu != null) {
+            SimpleMassCraftConfig config = SimpleMassCraftConfig.get();
+            boolean altDown = client.hasAltDown();
+            boolean stopForAlt = config.craftToggle ? altDown && altReleasedAfterStart : !altDown;
+            if (stopForAlt || client.player == null || client.gameMode == null) {
+                craftingMenu = null;
                 return;
             }
+            altReleasedAfterStart = !altDown;
 
             AbstractContainerMenu handler = client.player.containerMenu;
-            if (handler.containerId != currentHandlerSyncId) {
-                autoClickActive = false;
-                return;
-            }
-            if (handler instanceof StonecutterMenu stonecutter) {
-                if (!client.hasAltDown()) {
+            boolean craftingScreenOpen = client.gui.screen() instanceof AbstractContainerScreen<?> screen
+                    && screen.getMenu() == handler;
+            if (!craftingScreenOpen || handler != craftingMenu) {
+                if (config.stopOnCloseMenu) {
+                    craftingMenu = null;
                     return;
                 }
+                if (!craftingScreenOpen || handler.getClass() != craftingMenu.getClass()) {
+                    return;
+                }
+                boolean stonecutter = handler instanceof StonecutterMenu;
+                int slotId = stonecutter ? StonecutterMenu.INPUT_SLOT : findResultSlot(handler);
+                if (slotId == -1) return;
+                ItemStack stack = handler.getSlot(slotId).getItem();
+                if (!stack.isEmpty() && (!stonecutter || !ItemStack.isSameItem(stack, expectedInput))) return;
+                craftingMenu = handler;
+            }
 
-
+            int currentHandlerSyncId = handler.containerId;
+            if (handler instanceof StonecutterMenu stonecutter) {
                 ItemStack inputSlot = handler.getSlot(0).getItem();
+                if (config.craftToggle && !inputSlot.isEmpty() && !ItemStack.isSameItem(inputSlot, expectedInput)) return;
                 if (inputSlot.isEmpty() && !expectedInput.isEmpty()) {
 
                     int totalSlots = handler.slots.size();
@@ -86,16 +101,17 @@ public class RecipeAutoClick {
         }
         return -1;
     }
-    public static void startAutoClickForStonecutter(int syncId, ItemStack input) {
-        autoClickActive = true;
-        currentHandlerSyncId = syncId;
-        expectedInput = input.isEmpty() ? ItemStack.EMPTY : input.copy();
+    public static void startAutoClickForStonecutter(StonecutterMenu menu) {
+        craftingMenu = menu;
+        altReleasedAfterStart = false;
+        expectedInput = menu.getSlot(0).getItem().copy();
+        recipeIndex = menu.getSelectedRecipeIndex();
     }
 
-    public static void startAutoClick(RecipeDisplayId recipeId, int syncId) {
-        autoClickActive = true;
+    public static void startAutoClick(RecipeDisplayId recipeId, AbstractContainerMenu menu) {
+        craftingMenu = menu;
+        altReleasedAfterStart = false;
         autoClickRecipeId = recipeId;
-        currentHandlerSyncId = syncId;
         timer = SimpleMassCraftConfig.get().massCraftDelay;
     }
 }
